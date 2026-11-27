@@ -1,0 +1,14 @@
+[
+  { "question": "How many days of PTO do I get per year?", "expect": { "title": "Paid Time Off Policy", "heading": "Accrual" } },
+  { "question": "how much vacation do I get each year?", "expect": { "title": "Paid Time Off Policy", "heading": "Accrual" } },
+  { "question": "Can I roll unused days off into next year?", "expect": { "title": "Paid Time Off Policy", "heading": "Carryover" } },
+  { "question": "Do I need a doctor's note when I'm out sick?", "expect": { "title": "Paid Time Off Policy", "heading": "Sick leave" } },
+  { "question": "What's the food budget on a business trip to London?", "expect": { "title": "Travel and Expense Policy", "heading": "Meal limits" } },
+  { "question": "Who has to sign off on a $900 expense?", "expect": { "title": "Travel and Expense Policy", "heading": "Approvals" } },
+  { "question": "When is the deadline to file my receipts?", "expect": { "title": "Travel and Expense Policy", "heading": "Submitting expenses" } },
+  { "question": "ERR-4521", "expect": { "title": "Fleet API On-Call Runbook", "heading": "ERR-4521: telemetry ingest backlog" } },
+  { "question": "the dashboard is down with a 503", "expect": { "title": "Fleet API On-Call Runbook", "heading": "ERR-3307: dashboard returns 503" } },
+  { "question": "What happens if I don't acknowledge a page?", "expect": { "title": "Fleet API On-Call Runbook", "heading": "Paging and escalation" } },
+  { "question": "How long until the robot needs to recharge?", "expect": { "title": "Cedar Peak R2 FAQ", "heading": "How long does the battery last?" } },
+  { "question": "How much does an R2 cost?", "expect": { "title": "Cedar Peak R2 FAQ", "heading": "Pricing" } }
+]

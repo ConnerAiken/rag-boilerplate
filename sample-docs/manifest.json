@@ -1,0 +1,6 @@
+[
+  { "file": "pto-policy.md", "title": "Paid Time Off Policy", "metadata": { "department": "hr", "visibility": "internal" } },
+  { "file": "expense-policy.md", "title": "Travel and Expense Policy", "metadata": { "department": "finance", "visibility": "internal" } },
+  { "file": "oncall-runbook.md", "title": "Fleet API On-Call Runbook", "metadata": { "department": "engineering", "visibility": "internal" } },
+  { "file": "product-faq.md", "title": "Cedar Peak R2 FAQ", "metadata": { "department": "product", "visibility": "public" } }
+]

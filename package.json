@@ -1,0 +1,38 @@
+{
+  "name": "rag-boilerplate",
+  "version": "1.0.0",
+  "description": "A readable, runnable RAG (retrieval-augmented generation) learning repo: Fastify + Postgres/pgvector + Ollama in Docker, with Postman labs and a retrieval eval.",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/server.js",
+    "dev": "node --watch --env-file-if-exists=.env src/server.js",
+    "seed": "node scripts/seed.js",
+    "eval": "node scripts/eval.js",
+    "similarity": "node --env-file-if-exists=.env scripts/similarity.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "fastify": "^5.12.8",
+    "pg": "^8.23.1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ConnerAiken/rag-boilerplate.git"
+  },
+  "keywords": [
+    "rag",
+    "retrieval-augmented-generation",
+    "pgvector",
+    "postgres",
+    "fastify",
+    "ollama",
+    "embeddings",
+    "llm",
+    "learning"
+  ]
+}

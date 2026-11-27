@@ -1,0 +1,843 @@
+{
+  "info": {
+    "name": "RAG with Fastify + pgvector",
+    "description": "Walk through the folders in order. Tip: right-click \"1. Load sample docs\" and choose Run folder to ingest everything at once.\n\nEach request description says what to look for.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "documentId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "0. Health",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "health"
+          ]
+        },
+        "description": "Checks the DB connection and shows which embedding and chat models are configured."
+      }
+    },
+    {
+      "name": "1. Load sample docs",
+      "description": "Ingest the four sample documents. Each one saves its id into {{documentId}}.",
+      "item": [
+        {
+          "name": "Ingest: Paid Time Off Policy",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 201', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set('documentId', body.id);",
+                  "console.log(`Saved documentId=${body.id} (${body.chunkCount} chunks)`);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Paid Time Off Policy\",\n  \"source\": \"pto-policy.md\",\n  \"metadata\": {\n    \"department\": \"hr\",\n    \"visibility\": \"internal\"\n  },\n  \"content\": \"# Paid Time Off Policy\\n\\n## Accrual\\n\\nFull-time employees at Cedar Peak Robotics accrue 1.5 days of paid time off (PTO) per month, for a total of 18 days per year. Part-time employees accrue PTO pro rata based on scheduled hours.\\n\\nAfter three years of service, the accrual rate increases to 2 days per month (24 days per year).\\n\\n## Carryover\\n\\nUp to 5 unused PTO days can be carried over into the next calendar year. Carried-over days expire on March 31 if they are not used. Any balance above 5 days is forfeited on January 1.\\n\\n## Requesting time off\\n\\nSubmit PTO requests in the HR portal at least two weeks in advance for absences longer than three days. Shorter absences need only 48 hours notice. Your manager approves or declines the request within three business days.\\n\\n## Holidays\\n\\nThe company observes 11 paid holidays per year, including a floating holiday that each employee can use on a day of their choice. Holidays do not count against your PTO balance.\\n\\n## Sick leave\\n\\nSick leave is tracked separately from PTO. Employees receive 7 sick days per year, which do not carry over. A doctor's note is required only for absences longer than three consecutive days.\\n\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/documents",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "documents"
+              ]
+            },
+            "description": "Chunks the markdown, embeds each chunk, and stores it in Postgres. Metadata ({\"department\":\"hr\",\"visibility\":\"internal\"}) is used later for filtering."
+          }
+        },
+        {
+          "name": "Ingest: Travel and Expense Policy",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 201', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set('documentId', body.id);",
+                  "console.log(`Saved documentId=${body.id} (${body.chunkCount} chunks)`);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Travel and Expense Policy\",\n  \"source\": \"expense-policy.md\",\n  \"metadata\": {\n    \"department\": \"finance\",\n    \"visibility\": \"internal\"\n  },\n  \"content\": \"# Travel and Expense Policy\\n\\n## What you can expense\\n\\nReasonable costs incurred while doing company business are reimbursable: airfare in economy class, lodging, ground transportation, and meals while traveling. Flights longer than six hours may be booked in premium economy.\\n\\n## Meal limits\\n\\nThe daily meal allowance while traveling is $75 per day in most cities and $100 per day in high-cost cities (New York, San Francisco, London, Tokyo). Alcohol is not reimbursable unless it is part of an approved client dinner.\\n\\n## Submitting expenses\\n\\nSubmit expenses in Expensify within 30 days of the purchase. Every expense over $25 needs an itemized receipt. Expenses submitted after 90 days will not be reimbursed.\\n\\n## Approvals\\n\\nExpenses under $500 are approved by your manager. Anything over $500 also requires approval from the finance team. Reimbursements are paid in the next payroll cycle after approval.\\n\\n## Corporate cards\\n\\nEmployees who travel more than four times per year can request a corporate card. Personal charges on a corporate card are not allowed and must be repaid within 10 days.\\n\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/documents",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "documents"
+              ]
+            },
+            "description": "Chunks the markdown, embeds each chunk, and stores it in Postgres. Metadata ({\"department\":\"finance\",\"visibility\":\"internal\"}) is used later for filtering."
+          }
+        },
+        {
+          "name": "Ingest: Fleet API On-Call Runbook",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 201', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set('documentId', body.id);",
+                  "console.log(`Saved documentId=${body.id} (${body.chunkCount} chunks)`);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Fleet API On-Call Runbook\",\n  \"source\": \"oncall-runbook.md\",\n  \"metadata\": {\n    \"department\": \"engineering\",\n    \"visibility\": \"internal\"\n  },\n  \"content\": \"# Fleet API On-Call Runbook\\n\\n## Overview\\n\\nThe Fleet API receives telemetry from every deployed Cedar Peak robot and powers the customer dashboard. It runs on Kubernetes in the prod-us-west cluster, namespace fleet-api, backed by a Postgres primary with two read replicas.\\n\\n## Paging and escalation\\n\\nThe primary on-call engineer is paged through PagerDuty and must acknowledge within 5 minutes. If the page is not acknowledged, it escalates to the secondary on-call after 10 minutes, then to the engineering manager after 20 minutes. Rotations change every Monday at 10:00 Pacific.\\n\\n## ERR-4521: telemetry ingest backlog\\n\\nERR-4521 fires when the telemetry queue holds more than 50,000 unprocessed messages for over 5 minutes. The usual cause is a slow database write path after a deploy.\\n\\nTo mitigate: first check the ingest worker logs with kubectl logs -n fleet-api deploy/ingest-worker. If the workers are healthy but slow, scale them up with kubectl scale -n fleet-api deploy/ingest-worker --replicas=12. If a deploy happened in the last hour, roll it back with the deploy pipeline's rollback button before scaling.\\n\\n## ERR-3307: dashboard returns 503\\n\\nERR-3307 means the API gateway cannot reach any healthy fleet-api pods. Check pod status with kubectl get pods -n fleet-api. The most common cause is a failed readiness probe after a config change. Revert the last change to the fleet-api ConfigMap and restart the deployment.\\n\\n## After an incident\\n\\nEvery SEV1 or SEV2 incident needs a written postmortem within 5 business days. Postmortems are blameless and are reviewed at the Thursday reliability meeting.\\n\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/documents",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "documents"
+              ]
+            },
+            "description": "Chunks the markdown, embeds each chunk, and stores it in Postgres. Metadata ({\"department\":\"engineering\",\"visibility\":\"internal\"}) is used later for filtering."
+          }
+        },
+        {
+          "name": "Ingest: Cedar Peak R2 FAQ",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 201', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set('documentId', body.id);",
+                  "console.log(`Saved documentId=${body.id} (${body.chunkCount} chunks)`);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Cedar Peak R2 FAQ\",\n  \"source\": \"product-faq.md\",\n  \"metadata\": {\n    \"department\": \"product\",\n    \"visibility\": \"public\"\n  },\n  \"content\": \"# Cedar Peak R2 Warehouse Robot FAQ\\n\\n## What is the R2?\\n\\nThe R2 is an autonomous mobile robot for warehouses. It carries shelving units weighing up to 600 kg and navigates using lidar and ceiling-mounted fiducial markers. A typical warehouse runs 20 to 200 R2 units.\\n\\n## How long does the battery last?\\n\\nAn R2 runs for about 10 hours on a full charge under normal load. Charging from 10% to 90% takes 70 minutes. Robots return to their charging dock automatically when the battery drops below 20%.\\n\\n## What is the warranty?\\n\\nEvery R2 comes with a 3-year limited warranty covering the drive system, battery, and onboard computer. Batteries are covered for 2,000 charge cycles or 3 years, whichever comes first. Damage from collisions caused by obstacles placed in mapped lanes is not covered.\\n\\n## How is the R2 updated?\\n\\nSoftware updates are delivered over the air during scheduled maintenance windows. Customers choose a weekly window in the dashboard, and robots update one zone at a time so the warehouse never stops completely.\\n\\n## Pricing\\n\\nThe R2 is sold as a subscription at $1,400 per robot per month, which includes software, monitoring, and warranty. Volume discounts start at 50 robots.\\n\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/documents",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "documents"
+              ]
+            },
+            "description": "Chunks the markdown, embeds each chunk, and stores it in Postgres. Metadata ({\"department\":\"product\",\"visibility\":\"public\"}) is used later for filtering."
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Inspect documents",
+      "item": [
+        {
+          "name": "List documents",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/documents",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "documents"
+              ]
+            },
+            "description": "Every document with its chunk count."
+          }
+        },
+        {
+          "name": "Get document (see its chunks)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/documents/{{documentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "documents",
+                "{{documentId}}"
+              ]
+            },
+            "description": "Shows exactly how the last ingested document was chunked. Notice each chunk starts with \"Title > Heading\" so it makes sense on its own."
+          }
+        },
+        {
+          "name": "Ingest your own document",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 201', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set('documentId', body.id);",
+                  "console.log(`Saved documentId=${body.id} (${body.chunkCount} chunks)`);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"My Notes\",\n  \"source\": \"postman\",\n  \"metadata\": {\n    \"department\": \"engineering\",\n    \"visibility\": \"internal\"\n  },\n  \"content\": \"# Deploys\\n\\nWe deploy to production every Tuesday and Thursday at 2pm Pacific. Deploys are frozen during the last week of December.\\n\\n# Code review\\n\\nEvery PR needs one approval. PRs touching billing need two.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/documents",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "documents"
+              ]
+            },
+            "description": "Paste any markdown here. Headings become chunk boundaries."
+          }
+        },
+        {
+          "name": "Delete document",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/documents/{{documentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "documents",
+                "{{documentId}}"
+              ]
+            },
+            "description": "Deletes the document in {{documentId}} and all its chunks (ON DELETE CASCADE)."
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Search (retrieval only)",
+      "description": "No LLM involved. This is what the model WOULD see. When an answer is wrong, debug here first.",
+      "item": [
+        {
+          "name": "Vector search: paraphrased question",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"how much vacation do I get each year?\",\n  \"k\": 3,\n  \"mode\": \"vector\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/search",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "search"
+              ]
+            },
+            "description": "The docs never say \"vacation\". Vector search matches on meaning, so it returns time-off sections (Holidays, Sick leave), but it misses Accrual, the chunk with the actual answer, and a meal-limits chunk sneaks into the top 3."
+          }
+        },
+        {
+          "name": "Keyword search: same question",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"how much vacation do I get each year?\",\n  \"k\": 3,\n  \"mode\": \"keyword\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/search",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "search"
+              ]
+            },
+            "description": "Keyword search has no idea what \"vacation\" means. It finds Accrual only because the chunk contains \"year\", and it also pulls in the warranty FAQ for the same reason."
+          }
+        },
+        {
+          "name": "Hybrid search: same question",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"how much vacation do I get each year?\",\n  \"k\": 3,\n  \"mode\": \"hybrid\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/search",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "search"
+              ]
+            },
+            "description": "Merge both lists with Reciprocal Rank Fusion and all 3 results come from the PTO policy, including Accrual. Neither search alone got this right. This is why production RAG uses hybrid search."
+          }
+        },
+        {
+          "name": "Keyword search: exact error code",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"ERR-4521\",\n  \"k\": 3,\n  \"mode\": \"keyword\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/search",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "search"
+              ]
+            },
+            "description": "Exact identifiers are where keyword search shines: ERR-4521 scores twice as high as ERR-3307. Compare with the vector version next."
+          }
+        },
+        {
+          "name": "Vector search: exact error code",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"ERR-4521\",\n  \"k\": 3,\n  \"mode\": \"vector\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/search",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "search"
+              ]
+            },
+            "description": "Embeddings blur codes together: ERR-3307 and even Paging and escalation score close to ERR-4521. With hundreds of error codes, the right one could easily fall out of the top k."
+          }
+        },
+        {
+          "name": "Search with metadata filter",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"how many days off do I get?\",\n  \"k\": 3,\n  \"filter\": {\n    \"department\": \"hr\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/search",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "search"
+              ]
+            },
+            "description": "Only chunks from documents whose metadata contains {\"department\":\"hr\"}. This is how you do access control: filter in the query, never trust the prompt to hide things."
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Ask (full RAG)",
+      "description": "Retrieve, then generate. The first call can be slow while the local model loads.",
+      "item": [
+        {
+          "name": "Ask a question",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question\": \"How many PTO days can I carry over, and when do they expire?\",\n  \"k\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/ask",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ask"
+              ]
+            },
+            "description": "Answer should cite [1] and sources lists where it came from."
+          }
+        },
+        {
+          "name": "Ask with debug (see the prompt)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question\": \"ERR-4521 is firing. What should I do?\",\n  \"k\": 3,\n  \"debug\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/ask",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ask"
+              ]
+            },
+            "description": "debug: true returns the exact system and user prompt the LLM received. Read it: RAG is just this string."
+          }
+        },
+        {
+          "name": "Ask something not in the docs",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question\": \"What is the CEO's favorite color?\",\n  \"k\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/ask",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ask"
+              ]
+            },
+            "description": "Retrieval still returns the 'closest' chunks (it always does), but the system prompt tells the model to say it doesn't know."
+          }
+        },
+        {
+          "name": "Ask with a permission filter",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question\": \"How much PTO do I get?\",\n  \"k\": 3,\n  \"filter\": {\n    \"visibility\": \"public\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/ask",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ask"
+              ]
+            },
+            "description": "Pretend this caller is an external customer who may only see public docs. The HR policy is filtered out before the LLM ever sees it, so it cannot leak."
+          }
+        },
+        {
+          "name": "Ask a cross-document question",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question\": \"If I fly to Tokyo for a client meeting, what can I spend on meals and how do I get reimbursed?\",\n  \"k\": 5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/ask",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ask"
+              ]
+            },
+            "description": "Pulls from several chunks of the expense policy. Try k: 1: the model only sees the meal-limits chunk, and a small model may make up a reimbursement process. Too little context invites hallucination."
+          }
+        }
+      ]
+    }
+  ]
+}
